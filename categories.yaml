@@ -1,0 +1,71 @@
+# categories.yaml — Tassonomia canonica delle categorie di spesa
+# Fonte di verità per la categorizzazione. Modificabile a mano.
+#
+# Ogni categoria ha:
+#   cluster   -> macro-gruppo per l'analisi ad alto livello
+#   spending  -> true se conta come SPESA (entra nei totali di spesa);
+#                false per entrate e movimenti tecnici (esclusi dai totali)
+#   desc      -> cosa ci finisce dentro
+#
+# Meccanismo "exceptional": NON è una categoria. È un FLAG separato (true/false)
+# applicato alla singola transazione, indipendente dalla categoria. Serve a marcare
+# le spese straordinarie/una-tantum (es. chitarra, visto, esami, vestiti costosi)
+# così i report possono mostrare sia il totale completo sia la spesa "ordinaria"
+# escludendo gli straordinari. Default: false.
+#
+# Meccanismo "reimbursable": spese che i genitori rimborsano (bisogni di base).
+#   reimbursable: true   -> la transazione è rimborsabile di default
+#   reimbursable: ask    -> va deciso a mano ogni volta (caso Cash)
+#   (assente = false)
+# La singola transazione può sempre fare override (colonna `reimbursable` nel DB).
+# Configurazione del conteggio (data azzeramento, saldo apertura): vault/reimbursements.yaml
+
+version: 2
+updated: 2026-06-10
+language: en
+
+categories:
+
+  # --- Essentials (bisogni) ---
+  Groceries:      {cluster: Essentials, spending: true,  reimbursable: true, desc: "Supermercato, spesa di casa"}
+  University Meals: {cluster: Essentials, spending: true, reimbursable: true, desc: "Mense universitarie (CROUS, RU) — pasti quotidiani di sussistenza"}
+  Housing:        {cluster: Essentials, spending: true,  reimbursable: true, desc: "Affitto, CROUS, alloggio fisso"}
+  Bills:          {cluster: Essentials, spending: true,  reimbursable: true, desc: "Utenze ricorrenti: telefono, internet, luce/gas, assicurazioni"}
+  Health:         {cluster: Essentials, spending: true,  reimbursable: true, desc: "Farmacia, medico, mutua/assicurazione sanitaria"}
+  Transport:      {cluster: Essentials, spending: true,  reimbursable: true, desc: "Mezzi, treni, benzina, pedaggi, parcheggi"}
+  Clothing:       {cluster: Essentials, spending: true,  reimbursable: true, desc: "Vestiti e abbigliamento (rimborsabili dai genitori — decisione 2026-06-10)"}
+
+  # --- Lifestyle (sfizi) ---
+  Restaurants:    {cluster: Lifestyle,  spending: true,  desc: "Ristoranti, pizzerie, kebab, panetterie, fast food"}
+  Bar:            {cluster: Lifestyle,  spending: true,  desc: "Bar, caffè, pub, cocktail bar, distributori caffè"}
+  Tobacco:        {cluster: Lifestyle,  spending: true,  desc: "Tabaccherie, tabac"}
+  Entertainment:  {cluster: Lifestyle,  spending: true,  desc: "Svago, locali, eventi, cinema, club"}
+  Shopping:       {cluster: Lifestyle,  spending: true,  desc: "Vestiti, oggetti personali, acquisti vari per casa"}
+  Travel:         {cluster: Lifestyle,  spending: true,  desc: "Viaggi, alloggi temporanei (senza i voli, che hanno categoria propria)"}
+  Flights:        {cluster: Lifestyle,  spending: true,  reimbursable: true, desc: "Voli aerei (easyJet, Ryanair, BudgetAir…) — separati da Travel; sempre rimborsabili come Transport (utente 2026-06-10)"}
+  Subscriptions:  {cluster: Lifestyle,  spending: true,  desc: "Abbonamenti ricorrenti: streaming, cloud, palestra"}
+  Personal Care:  {cluster: Lifestyle,  spending: true,  desc: "Parrucchiere, igiene, cura personale"}
+
+  # --- Education ---
+  Education:      {cluster: Education,  spending: true,  reimbursable: true, desc: "Libri, materiale, tasse universitarie, esami"}
+
+  # --- Financial / Technical (non-spesa) ---
+  Fees:           {cluster: Financial,  spending: true,  desc: "Spese bancarie: bollo conto (219), commissioni (016)"}
+  Cash:           {cluster: Financial,  spending: true,  reimbursable: ask, desc: "Prelievi bancomat (uscita, destinazione poi ignota) — rimborsabilità decisa a mano ogni volta"}
+  Investments:    {cluster: Financial,  spending: false, desc: "Acquisto titoli (118) e custodia titoli (037) — spostamento in asset, non consumo"}
+  Transfers:      {cluster: Financial,  spending: false, desc: "Giroconti, bonifici in uscita (208), top-up Revolut — esclusi dai totali di spesa"}
+  Income:         {cluster: Financial,  spending: false, desc: "Bonifici a favore (048), entrate vere (es. il sostegno mensile). I grossi vanno verificati"}
+  Reimbursements: {cluster: Financial,  spending: false, desc: "Rimborsi ricevuti a conguaglio delle spese rimborsabili — scalano il saldo dare/avere"}
+
+  # --- Other ---
+  Gifts:          {cluster: Other,      spending: true,  desc: "Regali e donazioni"}
+  PayPal:         {cluster: Other,      spending: true,  desc: "Pagamenti PayPal a persone (P2P) — da rivedere caso per caso"}
+  Uncategorized:  {cluster: Other,      spending: true,  desc: "Da assegnare — placeholder in attesa di categoria"}
+
+# Clusters (solo per riferimento; derivati dai campi 'cluster' sopra)
+clusters:
+  Essentials: "Bisogni: spese non comprimibili"
+  Lifestyle:  "Sfizi: spese discrezionali"
+  Education:  "Formazione e carriera"
+  Financial:  "Movimenti finanziari/tecnici"
+  Other:      "Resto"

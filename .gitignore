@@ -1,0 +1,16 @@
+# --- Dati personali: MAI su GitHub ---
+spese.db
+raw/
+exports/
+vault/
+CLAUDE.md
+log.md
+TODO.md
+
+# --- Generati / sistema ---
+__pycache__/
+*.pyc
+.DS_Store
+scripts/app/spese.icns
+scripts/app/*.png
+scripts/app/*.iconset/
